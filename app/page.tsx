@@ -1,65 +1,135 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { CONTEXTS } from "@/lib/contexts";
+import { useLocale } from "@/components/LocaleProvider";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 export default function Home() {
+  const { locale, t } = useLocale();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-6 transition-colors sm:px-6 sm:py-10 dark:from-slate-950 dark:to-slate-900">
+      <div className="mx-auto max-w-md sm:max-w-3xl lg:max-w-5xl">
+        {/* Toolbar */}
+        <div className="mb-6 flex items-center justify-end gap-2 sm:mb-8">
+          <ThemeSwitcher />
+          <LocaleSwitcher />
+        </div>
+
+        {/* Hero */}
+        <header className="mb-8 text-center sm:mb-12">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-slate-50">
+            Small Talk Simulator{" "}
+            <span className="bg-gradient-to-r from-emerald-500 to-blue-500 bg-clip-text text-transparent">
+              2.0
+            </span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg dark:text-slate-400">
+            {t("appSubtitle")}
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </header>
+
+        {/* Hero cards: Random + Custom */}
+        <section className="mb-6">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <Link
+              href="/session/random"
+              className="group relative overflow-hidden rounded-3xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-5 shadow-sm transition active:scale-[0.99] hover:border-emerald-300 hover:shadow-md sm:p-6 dark:border-emerald-800/50 dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-900 dark:hover:border-emerald-700"
+            >
+              <div className="flex items-start gap-4">
+                <span className="text-4xl sm:text-5xl" aria-hidden>🎲</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="text-lg font-semibold text-slate-900 sm:text-xl dark:text-slate-50">
+                      {t("surpriseMeTitle")}
+                    </div>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                      {t("randomBadge")}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {t("surpriseMeDesc")}
+                  </p>
+                </div>
+                <span
+                  className="text-2xl leading-none text-emerald-400 transition group-hover:translate-x-1 dark:text-emerald-500"
+                  aria-hidden
+                >
+                  ›
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              href="/custom"
+              className="group relative overflow-hidden rounded-3xl border-2 border-blue-200 bg-gradient-to-br from-blue-50 via-white to-white p-5 shadow-sm transition active:scale-[0.99] hover:border-blue-300 hover:shadow-md sm:p-6 dark:border-blue-800/50 dark:from-blue-950/40 dark:via-slate-900 dark:to-slate-900 dark:hover:border-blue-700"
+            >
+              <div className="flex items-start gap-4">
+                <span className="text-4xl sm:text-5xl" aria-hidden>✍️</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="text-lg font-semibold text-slate-900 sm:text-xl dark:text-slate-50">
+                      {t("customTitle")}
+                    </div>
+                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:bg-blue-900/60 dark:text-blue-300">
+                      {t("customBadge")}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {t("customDesc")}
+                  </p>
+                </div>
+                <span
+                  className="text-2xl leading-none text-blue-400 transition group-hover:translate-x-1 dark:text-blue-500"
+                  aria-hidden
+                >
+                  ›
+                </span>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* Preset scenarios grid */}
+        <section>
+          <h2 className="mb-3 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t("chooseScenario")}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CONTEXTS.map((ctx) => (
+              <Link
+                key={ctx.id}
+                href={`/session/${ctx.id}`}
+                className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition active:scale-[0.99] hover:border-slate-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-slate-600"
+              >
+                <span className="text-3xl sm:text-4xl" aria-hidden>
+                  {ctx.emoji}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                    {ctx.title[locale]}
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-3">
+                    {ctx.shortDescription[locale]}
+                  </p>
+                </div>
+                <span
+                  className="text-xl leading-none text-slate-400 transition group-hover:translate-x-0.5 dark:text-slate-500"
+                  aria-hidden
+                >
+                  ›
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <p className="mt-10 text-center text-xs text-slate-400 dark:text-slate-500">
+          {t("footerNote")}
+        </p>
+      </div>
+    </main>
   );
 }
