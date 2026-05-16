@@ -6,6 +6,8 @@ import { useLocale } from "@/components/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { SpeakButton } from "@/components/SpeakButton";
+import { useProfile, type AddRecordResult } from "@/components/ProfileProvider";
+import { XpEarnedBlock } from "@/app/session/[contextId]/SessionClient";
 import { getExercise } from "@/lib/exercises";
 import type { ExerciseFeedback } from "@/app/api/exercise/feedback/route";
 
@@ -26,12 +28,14 @@ type ScenarioInfo = {
 
 export function ExerciseClient({ exerciseId }: { exerciseId: string }) {
   const { locale, t } = useLocale();
+  const { addRecord } = useProfile();
   const exercise = getExercise(exerciseId);
   const [phase, setPhase] = useState<Phase>("loading-scenario");
   const [scenario, setScenario] = useState<ScenarioInfo | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [feedback, setFeedback] = useState<ExerciseFeedback | null>(null);
+  const [earnResult, setEarnResult] = useState<AddRecordResult | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -142,6 +146,14 @@ export function ExerciseClient({ exerciseId }: { exerciseId: string }) {
       const data = (await res.json()) as { feedback: ExerciseFeedback };
       setFeedback(data.feedback);
       setPhase("feedback");
+
+      const result = addRecord({
+        type: "exercise",
+        slug: exerciseId,
+        locale,
+        score: data.feedback.score,
+      });
+      setEarnResult(result);
     } catch (e) {
       setErrorMsg(e instanceof Error ? e.message : "Analysis failed");
       setPhase("error");
@@ -151,6 +163,7 @@ export function ExerciseClient({ exerciseId }: { exerciseId: string }) {
   function retry() {
     setAudioBlob(null);
     setFeedback(null);
+    setEarnResult(null);
     setRecordingSeconds(0);
     setPhase("idle");
   }
@@ -235,7 +248,14 @@ export function ExerciseClient({ exerciseId }: { exerciseId: string }) {
         )}
 
         {phase === "feedback" && feedback && (
-          <FeedbackBlock feedback={feedback} onRetry={retry} onNewVariation={fetchScenario} />
+          <>
+            {earnResult && (
+              <div className="mt-6">
+                <XpEarnedBlock result={earnResult} />
+              </div>
+            )}
+            <FeedbackBlock feedback={feedback} onRetry={retry} onNewVariation={fetchScenario} />
+          </>
         )}
 
         {phase === "error" && (

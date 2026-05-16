@@ -7,15 +7,30 @@ import { PERSONAS } from "@/lib/personas";
 import { useLocale } from "@/components/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { useProfile } from "@/components/ProfileProvider";
 
 export default function Home() {
   const { locale, t } = useLocale();
+  const { level, totalXp, ready } = useProfile();
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-6 transition-colors sm:px-6 sm:py-10 dark:from-slate-950 dark:to-slate-900">
       <div className="mx-auto max-w-md sm:max-w-3xl lg:max-w-5xl">
         {/* Toolbar */}
         <div className="mb-6 flex items-center justify-end gap-2 sm:mb-8">
+          <Link
+            href="/profile"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600"
+            aria-label={t("profileLink")}
+          >
+            <span aria-hidden>👤</span>
+            <span className="hidden sm:inline">{t("profileLink")}</span>
+            {ready && (
+              <span className="rounded-full bg-emerald-100 px-1.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
+                L{level} · {totalXp}
+              </span>
+            )}
+          </Link>
           <ThemeSwitcher />
           <LocaleSwitcher />
         </div>

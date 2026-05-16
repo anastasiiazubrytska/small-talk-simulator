@@ -6,6 +6,9 @@ import { useLocale } from "@/components/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { SpeakButton } from "@/components/SpeakButton";
+import { useProfile, type AddRecordResult } from "@/components/ProfileProvider";
+import { achievementTitle } from "@/lib/achievements-i18n";
+import { ACHIEVEMENTS } from "@/lib/profile";
 import { getContext } from "@/lib/contexts";
 import { getPersona } from "@/lib/personas";
 import {
@@ -46,6 +49,7 @@ type ScenarioInfo = {
 
 export function SessionClient({ mode, contextId, customDescription, personaId }: Props) {
   const { locale, t } = useLocale();
+  const { addRecord } = useProfile();
   const [phase, setPhase] = useState<Phase>("loading-scenario");
   const [scenario, setScenario] = useState<ScenarioInfo | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -53,6 +57,7 @@ export function SessionClient({ mode, contextId, customDescription, personaId }:
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [finalFeedback, setFinalFeedback] = useState<Feedback | null>(null);
   const [endReason, setEndReason] = useState<string | null>(null);
+  const [earnResult, setEarnResult] = useState<AddRecordResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -231,6 +236,24 @@ export function SessionClient({ mode, contextId, customDescription, personaId }:
         setEndReason(data.endReason);
         setAudioBlob(null);
         setPhase("finished");
+
+        // Record the activity in the local profile.
+        if (data.summary) {
+          const slug =
+            mode === "preset" && contextId
+              ? contextId
+              : mode === "persona" && personaId
+              ? personaId
+              : mode; // "random" or "custom"
+          const result = addRecord({
+            type: "session",
+            slug,
+            variant: mode,
+            locale,
+            score: data.summary.overallScore,
+          });
+          setEarnResult(result);
+        }
       }
     } catch (e) {
       setErrorMsg(e instanceof Error ? e.message : "Turn failed");
@@ -243,6 +266,7 @@ export function SessionClient({ mode, contextId, customDescription, personaId }:
     setAudioBlob(null);
     setFinalFeedback(null);
     setEndReason(null);
+    setEarnResult(null);
     setRecordingSeconds(0);
     setPhase("loading-scenario");
     refetchScenario();
@@ -363,6 +387,7 @@ export function SessionClient({ mode, contextId, customDescription, personaId }:
                 </p>
               )}
             </div>
+            {earnResult && <XpEarnedBlock result={earnResult} />}
             <FinalSummaryCard feedback={finalFeedback} onRestart={restartSession} />
           </section>
         )}
@@ -657,6 +682,40 @@ function FinalSummaryCard({
       >
         {t("tryNewSession")}
       </button>
+    </div>
+  );
+}
+
+export function XpEarnedBlock({ result }: { result: AddRecordResult }) {
+  const { locale, t } = useLocale();
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-yellow-50 p-4 dark:border-amber-800/50 dark:from-amber-950/30 dark:to-yellow-950/20">
+      <div className="flex items-center justify-between">
+        <div className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+          {t("xpEarnedLabel").replace("{n}", String(result.xpEarned))}
+        </div>
+        {result.leveledUp && (
+          <div className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            {t("leveledUpLabel").replace("{n}", String(result.newLevel))}
+          </div>
+        )}
+      </div>
+      {result.newAchievementIds.length > 0 && (
+        <div className="mt-3 space-y-1">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300/80">
+            {t("newAchievementLabel")}
+          </div>
+          {result.newAchievementIds.map((id) => {
+            const a = ACHIEVEMENTS.find((x) => x.id === id);
+            return (
+              <div key={id} className="flex items-center gap-2 text-sm text-amber-900 dark:text-amber-200">
+                <span className="text-lg">{a?.emoji ?? "🏆"}</span>
+                <span className="font-semibold">{achievementTitle(id, locale)}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
