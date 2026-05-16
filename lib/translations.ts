@@ -396,6 +396,20 @@ export const T = {
     de: "Versuch analysieren",
     it: "Analizza tentativo",
   },
+  personasTitle: {
+    en: "Talk to a persona",
+    es: "Habla con un personaje",
+    fr: "Parler avec un personnage",
+    de: "Sprich mit einem Charakter",
+    it: "Parla con un personaggio",
+  },
+  personasSubtitle: {
+    en: "Practice with a specific kind of person",
+    es: "Practica con un tipo concreto de persona",
+    fr: "Entraîne-toi avec un type de personne précis",
+    de: "Übe mit einem bestimmten Personentyp",
+    it: "Allenati con un tipo di persona specifico",
+  },
 } as const satisfies Record<string, Dict>;
 
 export type TKey = keyof typeof T;

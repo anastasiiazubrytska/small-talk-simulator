@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CONTEXTS } from "@/lib/contexts";
 import { EXERCISES } from "@/lib/exercises";
+import { PERSONAS } from "@/lib/personas";
 import { useLocale } from "@/components/LocaleProvider";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
@@ -118,6 +119,45 @@ export default function Home() {
                 </div>
                 <span
                   className="text-xl leading-none text-slate-400 transition group-hover:translate-x-0.5 dark:text-slate-500"
+                  aria-hidden
+                >
+                  ›
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Personas */}
+        <section className="mt-10">
+          <div className="mb-3 flex items-baseline justify-between px-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t("personasTitle")}
+            </h2>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">
+              {t("personasSubtitle")}
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {PERSONAS.map((p) => (
+              <Link
+                key={p.id}
+                href={`/persona/${p.id}`}
+                className="group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition active:scale-[0.99] hover:border-slate-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-slate-600"
+              >
+                <span className="text-3xl" aria-hidden>
+                  {p.emoji}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                    {p.title[locale]}
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-2">
+                    {p.shortDescription[locale]}
+                  </p>
+                </div>
+                <span
+                  className="text-lg leading-none text-slate-400 transition group-hover:translate-x-0.5 dark:text-slate-500"
                   aria-hidden
                 >
                   ›

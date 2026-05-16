@@ -7,6 +7,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { SpeakButton } from "@/components/SpeakButton";
 import { getContext } from "@/lib/contexts";
+import { getPersona } from "@/lib/personas";
 import {
   MAX_USER_TURNS,
   countUserTurns,
@@ -16,12 +17,13 @@ import {
 import { pacingLabel } from "@/lib/translations";
 import type { Feedback } from "@/lib/types";
 
-type Mode = "preset" | "random" | "custom";
+type Mode = "preset" | "random" | "custom" | "persona";
 
 type Props = {
   mode: Mode;
   contextId?: string;
   customDescription?: string;
+  personaId?: string;
 };
 
 type Phase =
@@ -42,7 +44,7 @@ type ScenarioInfo = {
   scene?: { setting: string; partnerRole: string; goal: string };
 };
 
-export function SessionClient({ mode, contextId, customDescription }: Props) {
+export function SessionClient({ mode, contextId, customDescription, personaId }: Props) {
   const { locale, t } = useLocale();
   const [phase, setPhase] = useState<Phase>("loading-scenario");
   const [scenario, setScenario] = useState<ScenarioInfo | null>(null);
@@ -91,7 +93,9 @@ export function SessionClient({ mode, contextId, customDescription }: Props) {
             ? { kind: "preset", contextId, locale }
             : mode === "random"
             ? { kind: "random", locale }
-            : { kind: "custom", customDescription, locale };
+            : mode === "custom"
+            ? { kind: "custom", customDescription, locale }
+            : { kind: "persona", personaId, locale };
 
         const res = await fetch("/api/scenario", {
           method: "POST",
@@ -109,6 +113,12 @@ export function SessionClient({ mode, contextId, customDescription }: Props) {
           if (ctx) {
             title = ctx.title[locale];
             emoji = ctx.emoji;
+          }
+        } else if (mode === "persona" && personaId) {
+          const persona = getPersona(personaId);
+          if (persona) {
+            title = persona.title[locale];
+            emoji = persona.emoji;
           }
         }
 
@@ -131,7 +141,7 @@ export function SessionClient({ mode, contextId, customDescription }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [mode, contextId, customDescription, locale]);
+  }, [mode, contextId, customDescription, personaId, locale]);
 
   async function startRecording() {
     try {
@@ -247,7 +257,9 @@ export function SessionClient({ mode, contextId, customDescription }: Props) {
             ? { kind: "preset", contextId, locale }
             : mode === "random"
             ? { kind: "random", locale }
-            : { kind: "custom", customDescription, locale };
+            : mode === "custom"
+            ? { kind: "custom", customDescription, locale }
+            : { kind: "persona", personaId, locale };
         const res = await fetch("/api/scenario", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -262,6 +274,12 @@ export function SessionClient({ mode, contextId, customDescription }: Props) {
           if (ctx) {
             title = ctx.title[locale];
             emoji = ctx.emoji;
+          }
+        } else if (mode === "persona" && personaId) {
+          const persona = getPersona(personaId);
+          if (persona) {
+            title = persona.title[locale];
+            emoji = persona.emoji;
           }
         }
         setScenario({

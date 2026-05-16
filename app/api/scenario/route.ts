@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { genai, MODEL_ID, safeJsonParse } from "@/lib/gemini";
 import { getContext } from "@/lib/contexts";
+import { getPersona } from "@/lib/personas";
 import { LOCALE_FULL_NAMES, isLocale, DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 
 type RequestBody = {
-  kind: "preset" | "random" | "custom";
+  kind: "preset" | "random" | "custom" | "persona";
   contextId?: string;
   customDescription?: string;
+  personaId?: string;
   locale?: Locale;
 };
 
@@ -40,6 +42,9 @@ export async function POST(req: Request) {
     }
     if (body.kind === "custom") {
       return handleCustom(body.customDescription, locale, localeName);
+    }
+    if (body.kind === "persona") {
+      return handlePersona(body.personaId, locale, localeName);
     }
     return NextResponse.json({ error: "Unknown kind" }, { status: 400 });
   } catch (err) {
@@ -140,6 +145,60 @@ Return STRICT JSON only, no markdown:
 
   const parsed = safeJsonParse<ScenarioResponse>(result.text ?? "{}");
   return NextResponse.json({ kind: "random", ...parsed });
+}
+
+async function handlePersona(
+  personaId: string | undefined,
+  locale: Locale,
+  localeName: string
+) {
+  if (!personaId) {
+    return NextResponse.json({ error: "Missing personaId" }, { status: 400 });
+  }
+  const persona = getPersona(personaId);
+  if (!persona) {
+    return NextResponse.json({ error: "Unknown persona" }, { status: 400 });
+  }
+
+  const prompt = `You are setting up a small talk practice with a specific persona.
+
+PERSONA YOU PLAY:
+- Personality: ${persona.personality}
+- Typical setting where this kind of person is encountered: ${persona.typicalSetting}
+
+LANGUAGE: All output text must be in ${localeName}.
+
+Generate:
+1. sceneDescription — one short ${localeName} sentence describing one concrete instance of the typical setting (pick one variation, make it specific, what's happening right now).
+2. openingLine — 1-2 ${localeName} sentences that you (the persona) say first. The voice MUST match the persona's personality (sunny vs. dry/cynical vs. terse silent vs. cautious introvert vs. checking-the-time busy vs. ...). The line must sound like a real native ${localeName} speaker would actually say it in this setting.
+
+Return STRICT JSON only, no markdown:
+{
+  "sceneDescription": "...",
+  "openingLine": "..."
+}`;
+
+  const result = await genai.models.generateContent({
+    model: MODEL_ID,
+    contents: prompt,
+    config: { responseMimeType: "application/json", temperature: 0.9 },
+  });
+
+  const parsed = safeJsonParse<ScenarioResponse>(result.text ?? "{}");
+
+  return NextResponse.json({
+    kind: "persona",
+    personaId,
+    sceneDescription: parsed.sceneDescription,
+    openingLine: parsed.openingLine,
+    title: persona.title[locale],
+    emoji: persona.emoji,
+    scene: {
+      setting: `${persona.typicalSetting} You have just crossed paths.`,
+      partnerRole: persona.personality,
+      goal: "Have a natural small talk that fits this kind of person.",
+    },
+  });
 }
 
 async function handleCustom(
